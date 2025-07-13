@@ -1,17 +1,17 @@
 bf16: True
 seed: 42
-num_train_epochs: 1
-per_device_train_batch_size: 8  # 8 GPUs
-per_device_eval_batch_size: 4
-gradient_accumulation_steps: 4  
+num_train_epochs: 10
+per_device_train_batch_size: 1  # 8 GPUs
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1  
 evaluation_strategy: "no"
 save_strategy: "steps"
-save_steps: 10000
+save_steps: 500
 learning_rate: 0.0002
 weight_decay: 0.
 warmup_steps: 100
 lr_scheduler_type: "constant_with_warmup"
-logging_steps: 1
+logging_steps: 10
 tf32: True
 shuffle: True 
 gradient_checkpointing: true
@@ -30,8 +30,8 @@ model:
   aux_vision: apple/aimv2-huge-patch14-448
   reuse_aux_vision_embedding_layers: "preprocessor"
   lora:
-    layers: 24
-    r: 1024
+    layers: 3
+    r: 128
     target_modules: [    
         "self_attn.q_proj",
         "self_attn.k_proj",
@@ -47,23 +47,23 @@ data:
     data_fetch:
       data_paths: [
         {
-          "anno_path": "{data_root}/VoRA-Recap-29M/annotations/VoRA-Recap-29M.json", # modify here
-          "image_folder": "{data_root}/VoRA-Recap-29M" # modify here
+          "anno_path": "/mnt/storage1/workspace/ABS_VISA/datasets/VoRA-Recap-8M-JSON/ElysiumTrack-val500/annotations/ElysiumTrack-val500.json", # modify here
+          "image_folder": "/mnt/storage1/workspace/ABS_VISA/datasets/VoRA-Recap-8M-JSON/ElysiumTrack-val500" # modify here
         },
-        {
-          "anno_path": "{data_root}/VoRA-Recap-GLD-1.4M/annotations/VoRA-Recap-GLD-1.4M.json", # modify here
-          "image_folder": "{data_root}/VVoRA-Recap-GLD-1.4M" # modify here
-        },
-        {
-          "anno_path": "{data_root}/VoRA-TextQA-Mixed/annotations/VoRA-TextQA-Mixed.json", # modify here
-          "image_folder": ""
-        },
+        # {
+        #   "anno_path": "{data_root}/VoRA-Recap-GLD-1.4M/annotations/VoRA-Recap-GLD-1.4M.json", # modify here
+        #   "image_folder": "{data_root}/VVoRA-Recap-GLD-1.4M" # modify here
+        # },
+        # {
+        #   "anno_path": "{data_root}/VoRA-TextQA-Mixed/annotations/VoRA-TextQA-Mixed.json", # modify here
+        #   "image_folder": ""
+        # },
       ]
 
     data_preprocess:
       frames_key: frames
       label_key: conversations
-      tokenizer: Qwen/Qwen2.5-7B-Instruct
+      tokenizer: Qwen/Qwen2.5-7B-Instructgit 
       max_seq_len: 2048
       max_prompt_len: 2048
       vqa_processor_params:

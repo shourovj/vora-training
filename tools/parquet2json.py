@@ -4,21 +4,33 @@ import os
 import os.path as osp
 from multiprocessing import Pool
 
+import numpy as np
 import pyarrow.parquet as pq
 from PIL import Image
 
 
+class NumpyEncoder(json.JSONEncoder):
+    """Special json encoder for numpy types"""
+
+    def default(self, obj):
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        if isinstance(obj, np.generic):
+            return obj.item()
+        return json.JSONEncoder.default(self, obj)
+
+
 def process_row(row):
     # Save frames as JPEG images
-    if isinstance(row['id'], str):
-        row['id'] = row['id'].replace("/", "_")
+    if isinstance(row["id"], str):
+        row["id"] = row["id"].replace("/", "_")
     save_subfolder = save_root
     image_path = osp.join(save_subfolder, f"{row['id']}.jpg")
     image_rela_path = f"frames/{row['id']}.jpg"
     try:
-        frame = row['frames'][0]
+        frame = row["frames"][0]
     except:
-        frame = row['image']["bytes"]
+        frame = row["image"]["bytes"]
     try:
         frame = Image.open(io.BytesIO(frame))
         frame.save(image_path)
@@ -26,7 +38,7 @@ def process_row(row):
         print(e)
         return None
 
-    row['frames'] = [image_rela_path]
+    row["frames"] = [image_rela_path]
     return row
 
 
@@ -44,7 +56,7 @@ def process_parquet_file(parquet_path):
     results = [r for r in results if r is not None]
     # Write the results to the JSON file
     for row in results:
-        f.write(json.dumps(row.to_dict()) + '\n')
+        f.write(json.dumps(row.to_dict(), cls=NumpyEncoder) + "\n")
 
     print(f"{parquet_path} saved!")
 
@@ -63,10 +75,16 @@ if __name__ == "__main__":
     is_video = args.is_video
     dataset_name = osp.basename(dataset_dir)
 
-    parquet_paths = [osp.join(dataset_dir, path) for path in os.listdir(dataset_dir) if path.endswith(".parquet")]
+    parquet_paths = [
+        osp.join(dataset_dir, path)
+        for path in os.listdir(dataset_dir)
+        if path.endswith(".parquet")
+    ]
 
     dataset_name = "ElysiumTrack-val500"
-    hdfs_paths = ['/mnt/bn/video-grounding-data-making/GroundingDataMaking/web10m_raw_save/final_version/test/500videos_new.parquet']
+    hdfs_paths = [
+        "/mnt/bn/video-grounding-data-making/GroundingDataMaking/web10m_raw_save/final_version/test/500videos_new.parquet"
+    ]
 
     save_root = f"{save_dir}/{dataset_name}/frames"
     anno_root = f"{save_dir}/{dataset_name}/annotations/"

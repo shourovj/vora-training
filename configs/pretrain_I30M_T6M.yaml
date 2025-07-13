@@ -63,7 +63,7 @@ data:
     data_preprocess:
       frames_key: frames
       label_key: conversations
-      tokenizer: Qwen/Qwen2.5-7B-Instructgit 
+      tokenizer: Qwen/Qwen2.5-7B-Instruct
       max_seq_len: 2048
       max_prompt_len: 2048
       vqa_processor_params:

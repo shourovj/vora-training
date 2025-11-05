@@ -11,6 +11,7 @@ __pycache__/
 *.so
 
 # Distribution / packaging
+.venv/
 .Python
 build/
 develop-eggs/
@@ -181,6 +182,16 @@ wandb/
 # 910b stuff
 kernel_meta/
 fusion_result.json
+
+
+# data
+pretraining_data/
+raw_pretraining_data/
+CALCULATE_TRAINABLE_PARAMS.md
+LORA_EXPERIMENTATION_GUIDE.md
+TRAINING_GUIDE_A6000.md
+lmms-eval/
+
 
 # project stuff
 output/

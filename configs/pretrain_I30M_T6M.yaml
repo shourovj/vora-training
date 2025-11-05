@@ -3,24 +3,25 @@ seed: 42
 num_train_epochs: 10
 per_device_train_batch_size: 1  # 8 GPUs
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 1  
+gradient_accumulation_steps: 1 
 evaluation_strategy: "no"
 save_strategy: "steps"
-save_steps: 500
+save_steps: 10000
 learning_rate: 0.0002
 weight_decay: 0.
 warmup_steps: 100
 lr_scheduler_type: "constant_with_warmup"
-logging_steps: 10
+logging_steps: 1
 tf32: True
 shuffle: True 
-gradient_checkpointing: true
+gradient_checkpointing: True
 dataloader_num_workers: 4
 report_to: wandb
 output_dir: ./output/pretrain_I30M_T6M
 wandb_project: VoRA
 run_name: pretrain_I30M_T6M
 deepspeed: ./configs/deepspeed/zero2.json
+resume_from_checkpoint: False
 
 model:
   llm: Qwen/Qwen2.5-7B-Instruct
@@ -30,8 +31,8 @@ model:
   aux_vision: apple/aimv2-huge-patch14-448
   reuse_aux_vision_embedding_layers: "preprocessor"
   lora:
-    layers: 3
-    r: 128
+    layers: 24
+    r: 1024
     target_modules: [    
         "self_attn.q_proj",
         "self_attn.k_proj",
@@ -47,8 +48,8 @@ data:
     data_fetch:
       data_paths: [
         {
-          "anno_path": "/mnt/storage1/workspace/ABS_VISA/datasets/VoRA-Recap-8M-JSON/ElysiumTrack-val500/annotations/ElysiumTrack-val500.json", # modify here
-          "image_folder": "/mnt/storage1/workspace/ABS_VISA/datasets/VoRA-Recap-8M-JSON/ElysiumTrack-val500" # modify here
+          "anno_path": "/mnt/storage1/workspace/ABS_VISA/VoRA/pretraining_data/VoRA-Recap-GLDv2-1.4M/ElysiumTrack-val500/annotations/ElysiumTrack-val500.json", # modify here
+          "image_folder": "/mnt/storage1/workspace/ABS_VISA/VoRA/pretraining_data/VoRA-Recap-GLDv2-1.4M/ElysiumTrack-val500" # modify here
         },
         # {
         #   "anno_path": "{data_root}/VoRA-Recap-GLD-1.4M/annotations/VoRA-Recap-GLD-1.4M.json", # modify here

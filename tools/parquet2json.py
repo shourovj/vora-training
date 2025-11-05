@@ -4,8 +4,28 @@ import os
 import os.path as osp
 from multiprocessing import Pool
 
+import numpy as np
 import pyarrow.parquet as pq
 from PIL import Image
+
+
+def convert_to_json_serializable(obj):
+    """Recursively convert numpy arrays and other non-serializable types to JSON-compatible types."""
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, dict):
+        return {key: convert_to_json_serializable(value) for key, value in obj.items()}
+    elif isinstance(obj, (list, tuple)):
+        return [convert_to_json_serializable(item) for item in obj]
+    elif hasattr(obj, 'to_dict'):
+        # Handle pandas Series
+        return convert_to_json_serializable(obj.to_dict())
+    else:
+        return obj
 
 
 def process_row(row):
@@ -44,7 +64,9 @@ def process_parquet_file(parquet_path):
     results = [r for r in results if r is not None]
     # Write the results to the JSON file
     for row in results:
-        f.write(json.dumps(row.to_dict()) + '\n')
+        row_dict = row.to_dict() if hasattr(row, 'to_dict') else dict(row)
+        serializable_dict = convert_to_json_serializable(row_dict)
+        f.write(json.dumps(serializable_dict) + '\n')
 
     print(f"{parquet_path} saved!")
 
@@ -76,5 +98,13 @@ if __name__ == "__main__":
     json_dir = osp.join(anno_root, f"{dataset_name}.json")
     f = open(json_dir, "w")
 
-    for parquet_path in parquet_paths:
+    total_files = len(parquet_paths)
+    print(f"Total parquet files to process: {total_files}")
+    
+    for idx, parquet_path in enumerate(parquet_paths, 1):
+        print(f"\n[{idx}/{total_files}] Processing {os.path.basename(parquet_path)}...")
         process_parquet_file(parquet_path)
+    
+    f.close()
+    print(f"\n✓ All {total_files} files processed successfully!")
+    print(f"Output saved to: {json_dir}")
